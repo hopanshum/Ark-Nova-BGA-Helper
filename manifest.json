@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Ark Nova Helper",
   "description": "Helps with tracking cards and projects in a game of ark nova",
-  "version": "1.0",
+  "version": "1.2",
   "icons": { "128": "images/arkZoo.png" },
 
   "browser_specific_settings": {
@@ -15,8 +15,10 @@
     {
       "matches": [
         "https://boardgamearena.com/*/arknova?table=*",
-        "https://boardgamearena.com/*/arknovamw?table=*"
+        "https://boardgamearena.com/*/arknovamw?table=*",
+        "https://boardgamearena.com/tableview?table=*"
       ],
+      "all_frames": true,
       "js": ["dist/bundledContent.js"],
       "css": ["scripts/styles.css"]
     }

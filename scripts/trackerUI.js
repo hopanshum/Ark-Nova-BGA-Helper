@@ -1,12 +1,14 @@
 import { stateManager } from "./stateManager";
+import { PANEL_ID } from "./frameGuard";
 
 export function injectTrackerUI() {
   const container = document.createElement('div');
-  container.id = 'card-tracker-container';
+  container.id = PANEL_ID;
+  container.style.setProperty('display', 'block', 'important');
+  container.style.setProperty('visibility', 'visible', 'important');
   container.style.position = 'fixed';
-  container.style.top = '50%';
+  container.style.bottom = '10px';
   container.style.right = '10px';
-  container.style.transform = 'translateY(65%)';
   container.style.backgroundColor = '#f9f9f9';
   container.style.border = '1px solid #ddd';
   container.style.borderRadius = '10px';
@@ -59,6 +61,7 @@ export function injectTrackerUI() {
         Clear All
       </button>
     </div>
+    <div id="tracker-status" style="margin-top: 10px; font-size: 11px; color: #666; text-align: center;"></div>
   `;
   container.appendChild(content);
 
@@ -71,7 +74,7 @@ export function injectTrackerUI() {
   const addCardBtn = container.querySelector('#add-card-btn');
   const trackerList = container.querySelector('#tracker-list');
   addCardBtn.addEventListener('click', () => {
-    const cardName = prompt('Enter card name:');
+    const cardName = (prompt('Enter card name:') || '').trim();
     if (cardName) {
       stateManager.addOpponentTrackedCard(cardName);
     }
@@ -81,12 +84,25 @@ export function injectTrackerUI() {
   clearCardsBtn.addEventListener('click', () => {
     stateManager.clearOpponentTrackedCards();
   });
+
+  return container;
+}
+
+export function showError(error) {
+  console.error('Ark Nova Helper:', error);
+  const status = document.querySelector('#tracker-status');
+  if (status) status.textContent = `v${chrome.runtime.getManifest().version} · error: ${error.message}`;
 }
 
 export function renderTrackerUI() {
   const opponentTrackedCards = stateManager.getOpponentTrackedCards();
   const trackerList = document.querySelector('#tracker-list');
   if (!trackerList) return;
+
+  const opponentName = stateManager.getOpponentName();
+  document.querySelector('#tracker-status').textContent = opponentName
+    ? `v${chrome.runtime.getManifest().version} · tracking ${opponentName} · ${stateManager.lineCount} log lines read`
+    : `v${chrome.runtime.getManifest().version} · waiting for the game`;
 
   // Clear the existing UI
   trackerList.innerHTML = '';
@@ -154,7 +170,8 @@ function makeDraggable(container, dragHandle) {
 
     container.style.left = `${x}px`;
     container.style.top = `${y}px`;
-    container.style.transform = ''; // Remove centering transform while dragging
+    container.style.right = 'auto';
+    container.style.bottom = 'auto';
   });
 
   // Mouse up to stop dragging
